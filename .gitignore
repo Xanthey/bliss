@@ -1,0 +1,20 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# Runtime / generated
+*.log
+.env
+.env.local
+
+# Docker build artifacts
+.dockerignore
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp

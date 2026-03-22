@@ -1,0 +1,27 @@
+{
+  "name": "belmont-labs-storage-system",
+  "version": "1.0.6",
+  "description": "Belmont Labs Interactive Storage System - Web-based file manager",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js"
+  },
+  "keywords": [
+    "file-manager",
+    "storage",
+    "web-interface"
+  ],
+  "author": "Belmont Labs",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "multer": "^1.4.5-lts.1",
+    "archiver": "^6.0.1",
+    "unzipper": "^0.10.14"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

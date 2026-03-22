@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B.L.I.S.S. — Belmont Labs ISS</title>
+    <link rel="icon" type="image/svg+xml" href="beaker-animated.svg">
+    <link rel="alternate icon" type="image/svg+xml" href="beaker.svg">
+    <link rel="stylesheet" href="styles.css">
+    <!-- highlight.js – VSCode-style syntax highlighting -->
+    <link id="hljs-theme-dark"  rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css"  disabled>
+    <link id="hljs-theme-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body data-theme="whodash">
+    <!-- Desktop Area -->
+    <div id="desktop">
+        <!-- Desktop shortcuts will be added here -->
+    </div>
+
+    <!-- File Manager Windows Container -->
+    <div id="windows-container">
+        <!-- ── Text Editor Window ── lives here so it shares the same stacking context as .window elements ── -->
+        <div id="editor-panel" class="hidden">
+            <!-- Resize handles -->
+            <div class="editor-resize-handle er-n"></div>
+            <div class="editor-resize-handle er-s"></div>
+            <div class="editor-resize-handle er-e"></div>
+            <div class="editor-resize-handle er-w"></div>
+            <div class="editor-resize-handle er-ne"></div>
+            <div class="editor-resize-handle er-nw"></div>
+            <div class="editor-resize-handle er-se"></div>
+            <div class="editor-resize-handle er-sw"></div>
+
+            <div id="editor-header">
+                <div id="editor-title-area">
+                    <span id="editor-icon">📝</span>
+                    <span id="editor-filename">Untitled</span>
+                    <span id="editor-dirty-dot" class="hidden" title="Unsaved changes">●</span>
+                </div>
+                <div id="editor-actions">
+                    <button class="editor-action-btn" id="editor-save-btn" title="Save (Ctrl+S)">💾 Save</button>
+                    <button class="editor-action-btn" id="editor-close-btn" title="Close (Esc)">✕</button>
+                </div>
+            </div>
+            <div id="editor-toolbar">
+                <!-- Text formatting (prose files only) -->
+                <div id="editor-format-group" class="editor-toolbar-group">
+                    <button class="editor-tb-btn" data-cmd="bold"      title="Bold (Ctrl+B)"><b>B</b></button>
+                    <button class="editor-tb-btn" data-cmd="italic"    title="Italic (Ctrl+I)"><i>I</i></button>
+                    <button class="editor-tb-btn" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+                    <div class="editor-toolbar-sep"></div>
+                    <button class="editor-tb-btn" data-cmd="justifyLeft"   title="Align Left">⬅</button>
+                    <button class="editor-tb-btn" data-cmd="justifyCenter" title="Center">⬌</button>
+                    <button class="editor-tb-btn" data-cmd="justifyRight"  title="Align Right">➡</button>
+                    <button class="editor-tb-btn" data-cmd="justifyFull"   title="Justify">☰</button>
+                    <div class="editor-toolbar-sep"></div>
+                </div>
+                <!-- Universal controls -->
+                <div class="editor-toolbar-group">
+                    <button class="editor-tb-btn" id="editor-wrap-btn"    title="Toggle Word Wrap">↵ Wrap</button>
+                    <button class="editor-tb-btn" id="editor-lnums-btn"   title="Toggle Line Numbers"># Lines</button>
+                    <div class="editor-toolbar-sep"></div>
+                    <label class="editor-tb-label">Font size</label>
+                    <select id="editor-fontsize-select" class="editor-tb-select">
+                        <option value="11">11px</option>
+                        <option value="12">12px</option>
+                        <option value="13" selected>13px</option>
+                        <option value="14">14px</option>
+                        <option value="16">16px</option>
+                        <option value="18">18px</option>
+                        <option value="20">20px</option>
+                    </select>
+                </div>
+                <div style="flex:1"></div>
+                <!-- Find -->
+                <div class="editor-toolbar-group" id="editor-find-group">
+                    <input id="editor-find-input" class="editor-tb-input" type="text" placeholder="Find…" />
+                    <button class="editor-tb-btn" id="editor-find-prev-btn" title="Previous match">▲</button>
+                    <button class="editor-tb-btn" id="editor-find-next-btn" title="Next match">▼</button>
+                    <span id="editor-find-status" style="font-size:11px;color:var(--text-secondary);white-space:nowrap;"></span>
+                    <button class="editor-tb-btn" id="editor-find-toggle-btn" title="Toggle Find (Ctrl+F)">🔍</button>
+                </div>
+            </div>
+            <div id="editor-body">
+                <div id="editor-line-numbers" class="hidden"></div>
+                <!-- Code editor: single contenteditable element with hljs highlighting -->
+                <div id="editor-code-wrap" class="hidden">
+                    <pre id="editor-highlight-pre"><code id="editor-code" contenteditable="true" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></code></pre>
+                </div>
+                <!-- Rich text (prose) mode -->
+                <div id="editor-richtext" class="hidden" contenteditable="true" spellcheck="true"></div>
+            </div>
+            <div id="editor-footer">
+                <span id="editor-stats"></span>
+                <span id="editor-encoding">UTF-8</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Taskbar -->
+    <div id="taskbar">
+        <button id="places-button" class="taskbar-button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+        </button>
+        <div id="window-buttons"></div>
+    </div>
+
+    <!-- Places Menu (hidden by default) -->
+    <div id="places-menu" class="hidden">
+        <a class="places-header" href="https://www.belmontlabs.dev" target="_blank" rel="noopener noreferrer">
+            <div class="places-header-icon">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Server stack icon -->
+                    <rect x="4" y="6" width="28" height="8" rx="2.5" fill="#4A90E2"/>
+                    <rect x="4" y="16" width="28" height="8" rx="2.5" fill="#4A90E2" opacity="0.75"/>
+                    <rect x="4" y="26" width="28" height="4.5" rx="2" fill="#4A90E2" opacity="0.45"/>
+                    <!-- Status dots -->
+                    <circle cx="27" cy="10" r="1.5" fill="white" opacity="0.9"/>
+                    <circle cx="23" cy="10" r="1.5" fill="white" opacity="0.55"/>
+                    <circle cx="27" cy="20" r="1.5" fill="white" opacity="0.9"/>
+                    <circle cx="23" cy="20" r="1.5" fill="white" opacity="0.55"/>
+                </svg>
+            </div>
+            <div class="places-header-text">
+                <div class="places-header-title">Belmont Labs</div>
+                <div class="places-header-subtitle">Interactive Storage System</div>
+            </div>
+        </a>
+        <div class="menu-divider"></div>
+        <div class="menu-section">
+            <div class="menu-title">Pinned Locations</div>
+            <div class="menu-item" data-path="/home">
+                <span class="menu-icon">🏠</span>
+                <span>Home</span>
+            </div>
+            <div class="menu-item" data-path="/documents">
+                <span class="menu-icon">📄</span>
+                <span>Documents</span>
+            </div>
+            <div class="menu-item" data-path="/downloads">
+                <span class="menu-icon">⬇️</span>
+                <span>Downloads</span>
+            </div>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-section">
+            <div class="menu-title">Available Locations</div>
+            <div id="places-storage-locations">
+                <!-- Populated dynamically from /api/locations on startup -->
+            </div>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-section">
+            <div class="menu-item" id="theme-toggle">
+                <span class="menu-icon">🌓</span>
+                <span>Toggle Theme</span>
+            </div>
+            <div class="menu-item" id="wallpaper-btn">
+                <span class="menu-icon">🖼️</span>
+                <span>Wallpaper</span>
+            </div>
+            <div class="menu-item" id="keyboard-shortcuts-btn">
+                <span class="menu-icon">⌨️</span>
+                <span>Keyboard Shortcuts</span>
+                <span style="margin-left:auto;font-size:11px;color:var(--text-secondary)">?</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Window Template (hidden) -->
+    <template id="window-template">
+        <div class="window">
+            <div class="window-header">
+                <div class="window-title"></div>
+                <div class="window-controls">
+                    <button class="window-btn minimize-btn">−</button>
+                    <button class="window-btn maximize-btn">□</button>
+                    <button class="window-btn close-btn">×</button>
+                </div>
+            </div>
+            <div class="window-toolbar">
+                <button class="toolbar-btn back-btn" title="Back (Alt+←)">◀</button>
+                <button class="toolbar-btn forward-btn" title="Forward (Alt+→)">▶</button>
+                <button class="toolbar-btn up-btn" title="Up (Alt+↑)">⬆</button>
+                <button class="toolbar-btn upload-btn" title="Upload Files (Ctrl+U)">⬆️</button>
+                <button class="toolbar-btn new-folder-btn" title="New Folder (Ctrl+Shift+N)">📁</button>
+                <div class="path-bar"></div>
+                <div class="search-bar-wrapper">
+                    <input class="search-input" type="search" placeholder="🔍 Search (Ctrl+F)..." autocomplete="off" />
+                    <button class="toolbar-btn search-clear-btn hidden" title="Clear Search">✕</button>
+                </div>
+                <div class="view-controls">
+                    <button class="view-btn" data-view="large-icons" title="Large Icons">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="3" y="3" width="8" height="8" rx="1"></rect>
+                            <rect x="13" y="3" width="8" height="8" rx="1"></rect>
+                            <rect x="3" y="13" width="8" height="8" rx="1"></rect>
+                            <rect x="13" y="13" width="8" height="8" rx="1"></rect>
+                        </svg>
+                    </button>
+                    <button class="view-btn" data-view="small-icons" title="Small Icons">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="3" y="3" width="5" height="5" rx="1"></rect>
+                            <rect x="10" y="3" width="5" height="5" rx="1"></rect>
+                            <rect x="17" y="3" width="5" height="5" rx="1"></rect>
+                            <rect x="3" y="10" width="5" height="5" rx="1"></rect>
+                            <rect x="10" y="10" width="5" height="5" rx="1"></rect>
+                            <rect x="17" y="10" width="5" height="5" rx="1"></rect>
+                        </svg>
+                    </button>
+                    <button class="view-btn active" data-view="details" title="Details">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="window-content">
+                <div class="sidebar">
+                    <div class="sidebar-section" id="sidebar-pinned-section">
+                        <div class="sidebar-title">Pinned</div>
+                        <div class="sidebar-pinned-list">
+                            <!-- Populated dynamically from pinnedLocations -->
+                        </div>
+                    </div>
+                    <div class="sidebar-section">
+                        <div class="sidebar-title">Locations</div>
+                        <div class="sidebar-locations-list">
+                            <!-- Populated dynamically from /api/locations on startup -->
+                        </div>
+                    </div>
+                    <div class="sidebar-section">
+                        <div class="sidebar-title">Recent</div>
+                        <div class="sidebar-item recent-item" data-path="/downloads">
+                            <span class="sidebar-icon">📁</span>
+                            <span>Downloads</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="file-browser">
+                    <!-- Files will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Snap Assist Widget -->
+    <div id="snap-assist" class="hidden">
+        <div class="snap-assist-layout" data-layout="halves">
+            <div class="snap-assist-title">Side by Side</div>
+            <div class="snap-assist-grid halves-grid">
+                <div class="snap-zone-mini" data-snap="left-half"></div>
+                <div class="snap-zone-mini" data-snap="right-half"></div>
+            </div>
+        </div>
+        <div class="snap-assist-layout" data-layout="quarters">
+            <div class="snap-assist-title">Four Up</div>
+            <div class="snap-assist-grid quarters-grid">
+                <div class="snap-zone-mini" data-snap="top-left"></div>
+                <div class="snap-zone-mini" data-snap="top-right"></div>
+                <div class="snap-zone-mini" data-snap="bottom-left"></div>
+                <div class="snap-zone-mini" data-snap="bottom-right"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="context-menu" class="hidden">
+        <div class="context-menu-item" data-action="open">
+            <span class="context-icon">📂</span>
+            <span>Open</span>
+        </div>
+        <div class="context-menu-item" data-action="edit" id="ctx-edit">
+            <span class="context-icon">✏️</span>
+            <span>Edit</span>
+        </div>
+        <div class="context-menu-item" data-action="preview">
+            <span class="context-icon">👁️</span>
+            <span>Preview</span>
+        </div>
+        <div class="context-menu-item" data-action="download">
+            <span class="context-icon">⬇️</span>
+            <span>Download</span>
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-menu-item" data-action="rename">
+            <span class="context-icon">✏️</span>
+            <span>Rename</span>
+        </div>
+        <div class="context-menu-item" data-action="delete">
+            <span class="context-icon">🗑️</span>
+            <span>Delete</span>
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-menu-item" data-action="copy">
+            <span class="context-icon">📋</span>
+            <span>Copy</span>
+        </div>
+        <div class="context-menu-item" data-action="cut">
+            <span class="context-icon">✂️</span>
+            <span>Cut</span>
+        </div>
+        <div class="context-menu-item" data-action="paste">
+            <span class="context-icon">📄</span>
+            <span>Paste</span>
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-menu-item" data-action="zip-selection">
+            <span class="context-icon">🗜️</span>
+            <span>Compress to ZIP</span>
+        </div>
+        <div class="context-menu-item" data-action="unzip" id="ctx-unzip">
+            <span class="context-icon">📦</span>
+            <span>Extract Here</span>
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-menu-item" data-action="permissions">
+            <span class="context-icon">🔒</span>
+            <span>Permissions…</span>
+        </div>
+        <div class="context-menu-item" data-action="properties">
+            <span class="context-icon">ℹ️</span>
+            <span>Properties</span>
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-menu-item" data-action="pin-to-sidebar" id="ctx-pin-sidebar">
+            <span class="context-icon">📌</span>
+            <span id="ctx-pin-sidebar-label">Pin to Sidebar</span>
+        </div>
+        <div class="context-divider" id="ctx-wallpaper-divider"></div>
+        <div class="context-menu-item" data-action="set-wallpaper" id="ctx-set-wallpaper">
+            <span class="context-icon">🖼️</span>
+            <span>Set as Wallpaper</span>
+        </div>
+    </div>
+
+    <!-- Sidebar Context Menu (pinned items) -->
+    <div id="sidebar-context-menu" class="hidden">
+        <div class="context-menu-item" data-action="sidebar-navigate">
+            <span class="context-icon">📂</span>
+            <span>Open</span>
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-menu-item" data-action="sidebar-unpin">
+            <span class="context-icon">📌</span>
+            <span>Unpin from Sidebar</span>
+        </div>
+    </div>
+
+    <!-- Background Context Menu (for empty space) -->
+    <div id="background-context-menu" class="hidden">
+        <div class="context-menu-item" data-action="upload">
+            <span class="context-icon">⬆️</span>
+            <span>Upload Files</span>
+        </div>
+        <div class="context-menu-item" data-action="new-folder">
+            <span class="context-icon">📁</span>
+            <span>New Folder</span>
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-menu-item" data-action="paste">
+            <span class="context-icon">📄</span>
+            <span>Paste</span>
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-menu-item" data-action="zip-all">
+            <span class="context-icon">🗜️</span>
+            <span>Compress All to ZIP</span>
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-menu-item" data-action="refresh">
+            <span class="context-icon">🔄</span>
+            <span>Refresh</span>
+        </div>
+    </div>
+
+    <!-- File Preview Modal -->
+    <div id="preview-modal" class="hidden">
+        <div id="preview-overlay"></div>
+        <div id="preview-panel">
+            <div id="preview-header">
+                <div id="preview-title-area">
+                    <span id="preview-icon"></span>
+                    <span id="preview-filename"></span>
+                </div>
+                <div id="preview-actions">
+                    <button class="preview-action-btn" id="preview-download-btn" title="Download">⬇️ Download</button>
+                    <button class="preview-action-btn" id="preview-close-btn" title="Close (Esc)">✕</button>
+                </div>
+            </div>
+            <div id="preview-body">
+                <div id="preview-loading">Loading preview…</div>
+                <div id="preview-content-text" class="hidden"><pre id="preview-text-pre"></pre></div>
+                <div id="preview-content-image" class="hidden"><img id="preview-img" alt="preview" /></div>
+                <div id="preview-content-pdf" class="hidden"><iframe id="preview-pdf-frame" title="PDF Preview"></iframe></div>
+                <div id="preview-content-binary" class="hidden">
+                    <div id="preview-binary-info">
+                        <div id="preview-binary-icon">📄</div>
+                        <div id="preview-binary-name"></div>
+                        <div id="preview-binary-meta"></div>
+                        <button class="preview-action-btn" id="preview-binary-download">⬇️ Download File</button>
+                    </div>
+                </div>
+            </div>
+            <div id="preview-footer">
+                <span id="preview-meta"></span>
+                <span id="preview-truncated-notice" class="hidden">⚠️ File truncated to 512KB for preview</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Permissions Modal -->
+    <div id="permissions-modal" class="hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>File Permissions</h2>
+                <button class="modal-close-btn">✕</button>
+            </div>
+            <div class="modal-body" id="permissions-body">
+                <div class="perm-filename" id="perm-filename"></div>
+                <div class="perm-grid">
+                    <div class="perm-group-label"></div>
+                    <div class="perm-col-label">Read</div>
+                    <div class="perm-col-label">Write</div>
+                    <div class="perm-col-label">Execute</div>
+
+                    <div class="perm-group-label">Owner</div>
+                    <input type="checkbox" class="perm-cb" data-who="owner" data-bit="read" />
+                    <input type="checkbox" class="perm-cb" data-who="owner" data-bit="write" />
+                    <input type="checkbox" class="perm-cb" data-who="owner" data-bit="execute" />
+
+                    <div class="perm-group-label">Group</div>
+                    <input type="checkbox" class="perm-cb" data-who="group" data-bit="read" />
+                    <input type="checkbox" class="perm-cb" data-who="group" data-bit="write" />
+                    <input type="checkbox" class="perm-cb" data-who="group" data-bit="execute" />
+
+                    <div class="perm-group-label">Others</div>
+                    <input type="checkbox" class="perm-cb" data-who="other" data-bit="read" />
+                    <input type="checkbox" class="perm-cb" data-who="other" data-bit="write" />
+                    <input type="checkbox" class="perm-cb" data-who="other" data-bit="execute" />
+                </div>
+                <div class="perm-octal-row">
+                    <label>Octal:</label>
+                    <input type="text" id="perm-octal-input" maxlength="3" placeholder="755" />
+                    <span id="perm-symbolic"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel">Cancel</button>
+                <button class="modal-btn modal-btn-primary" id="perm-apply-btn">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk operation toast -->
+    <div id="bulk-toast" class="hidden"></div>
+
+    <!-- ── Properties Modal ───────────────────────────────── -->
+    <div id="properties-modal" class="hidden">
+        <div class="modal-overlay" id="properties-modal-overlay"></div>
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="properties-modal-title">Properties</h2>
+                <button class="modal-close-btn" id="properties-modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="properties-content" style="font-size:13px;line-height:1.8;color:var(--text-primary);">
+                    <div style="text-align:center;padding:20px;color:var(--text-secondary);">Loading…</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-primary" id="properties-modal-close-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Reusable Input Modal ─────────────────────────────── -->
+    <div id="input-modal" class="hidden">
+        <div class="modal-overlay" id="input-modal-overlay"></div>
+        <div class="modal-box" id="input-modal-box">
+            <div class="modal-header">
+                <h2 id="input-modal-title">Enter a value</h2>
+                <button class="modal-close-btn" id="input-modal-close">✕</button>
+            </div>
+            <div class="modal-body" id="input-modal-body">
+                <label id="input-modal-label" class="input-modal-label"></label>
+                <div class="input-modal-field-row">
+                    <input type="text" id="input-modal-field" class="input-modal-field" />
+                    <span id="input-modal-suffix" class="input-modal-suffix hidden"></span>
+                </div>
+                <p id="input-modal-hint" class="input-modal-hint hidden"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" id="input-modal-cancel">Cancel</button>
+                <button class="modal-btn modal-btn-primary" id="input-modal-confirm">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Reusable Confirm Modal ───────────────────────────── -->
+    <div id="confirm-modal" class="hidden">
+        <div class="modal-overlay" id="confirm-modal-overlay"></div>
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="confirm-modal-title">Confirm</h2>
+                <button class="modal-close-btn" id="confirm-modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-modal-message" class="confirm-modal-message"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-cancel" id="confirm-modal-cancel">Cancel</button>
+                <button class="modal-btn modal-btn-danger" id="confirm-modal-ok">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Reusable Alert Modal ─────────────────────────────── -->
+    <div id="alert-modal" class="hidden">
+        <div class="modal-overlay" id="alert-modal-overlay"></div>
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="alert-modal-title">Notice</h2>
+                <button class="modal-close-btn" id="alert-modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="alert-modal-message" class="confirm-modal-message"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-primary" id="alert-modal-ok">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Overlay -->
+    <div id="keyboard-shortcuts-overlay" class="hidden">
+        <div id="keyboard-shortcuts-modal">
+            <div class="ks-header">
+                <h2>Keyboard Shortcuts</h2>
+                <button class="ks-close-btn">✕</button>
+            </div>
+            <div class="ks-body">
+                <div class="ks-section">
+                    <div class="ks-section-title">Navigation</div>
+                    <div class="ks-row"><kbd>Alt</kbd>+<kbd>←</kbd><span>Go Back</span></div>
+                    <div class="ks-row"><kbd>Alt</kbd>+<kbd>→</kbd><span>Go Forward</span></div>
+                    <div class="ks-row"><kbd>Alt</kbd>+<kbd>↑</kbd><span>Go Up</span></div>
+                    <div class="ks-row"><kbd>Enter</kbd><span>Open selected item</span></div>
+                    <div class="ks-row"><kbd>Backspace</kbd><span>Go Back</span></div>
+                </div>
+                <div class="ks-section">
+                    <div class="ks-section-title">File Operations</div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>C</kbd><span>Copy</span></div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>X</kbd><span>Cut</span></div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>V</kbd><span>Paste</span></div>
+                    <div class="ks-row"><kbd>Delete</kbd><span>Delete selected</span></div>
+                    <div class="ks-row"><kbd>F2</kbd><span>Rename selected</span></div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>U</kbd><span>Upload Files</span></div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd><span>New Folder</span></div>
+                </div>
+                <div class="ks-section">
+                    <div class="ks-section-title">Selection &amp; View</div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>A</kbd><span>Select All</span></div>
+                    <div class="ks-row"><kbd>Escape</kbd><span>Deselect / Close search</span></div>
+                    <div class="ks-row"><kbd>F5</kbd> or <kbd>Ctrl</kbd>+<kbd>R</kbd><span>Refresh</span></div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>F</kbd><span>Focus Search</span></div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>1</kbd><span>Large Icons view</span></div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>2</kbd><span>Small Icons view</span></div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>3</kbd><span>Details view</span></div>
+                </div>
+                <div class="ks-section">
+                    <div class="ks-section-title">Window</div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>W</kbd><span>Close Window</span></div>
+                    <div class="ks-row"><kbd>Ctrl</kbd>+<kbd>M</kbd><span>Minimize Window</span></div>
+                    <div class="ks-row"><kbd>F11</kbd><span>Maximize/Restore Window</span></div>
+                    <div class="ks-row"><kbd>?</kbd> or <kbd>F1</kbd><span>Show this help</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Wallpaper Modal ──────────────────────────────────── -->
+    <div id="wallpaper-modal" class="hidden">
+        <div class="modal-overlay" id="wallpaper-modal-overlay"></div>
+        <div class="modal-box wallpaper-modal-box">
+            <div class="modal-header">
+                <h2>🖼️ Wallpaper</h2>
+                <button class="modal-close-btn" id="wallpaper-modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="wallpaper-preview-wrap">
+                    <div id="wallpaper-preview" class="wallpaper-preview">
+                        <span class="wallpaper-preview-empty">No wallpaper set</span>
+                    </div>
+                </div>
+                <div class="wallpaper-controls">
+                    <div class="wallpaper-fit-group">
+                        <label class="wallpaper-fit-label">Display mode</label>
+                        <div class="wallpaper-fit-options">
+                            <label class="wallpaper-fit-option">
+                                <input type="radio" name="wallpaper-fit" value="cover" />
+                                <span class="wallpaper-fit-icon">⬛</span>
+                                <span>Stretch</span>
+                            </label>
+                            <label class="wallpaper-fit-option">
+                                <input type="radio" name="wallpaper-fit" value="contain" />
+                                <span class="wallpaper-fit-icon">🔲</span>
+                                <span>Fit (Maintain Ratio)</span>
+                            </label>
+                            <label class="wallpaper-fit-option">
+                                <input type="radio" name="wallpaper-fit" value="center" />
+                                <span class="wallpaper-fit-icon">🎯</span>
+                                <span>Center</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer wallpaper-footer">
+                <button class="modal-btn modal-btn-cancel" id="wallpaper-upload-btn">⬆️ Upload Image</button>
+                <button class="modal-btn modal-btn-danger" id="wallpaper-clear-btn">Remove Wallpaper</button>
+                <button class="modal-btn modal-btn-primary" id="wallpaper-apply-btn">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

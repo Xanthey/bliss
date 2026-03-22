@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  belmont-storage:
+    build: .
+    container_name: belmont-labs-iss
+    ports:
+      - "8008:8008"
+    restart: unless-stopped
+    environment:
+      - PORT=8008
+      - STORAGE_HOME=/data/home
+      - STORAGE_DOCUMENTS=/data/documents
+      - STORAGE_DOWNLOADS=/data/downloads
+      - STORAGE_1=/data/dalaran
+      - STORAGE_2=/data/darkshore
+      - STORAGE_3=/data/durotar
+      - STORAGE_4=/data/hyjal
+      - SETTINGS_FILE=/data/config/settings.json
+    volumes:
+      # Map your actual directories to the container
+      - /datapools/durotar/datalets.ssd/BLISS/test/home:/data/home
+      - /datapools/durotar/datalets.ssd/BLISS/test/documents:/data/documents
+      - /datapools/durotar/datalets.ssd/BLISS/test/downloads:/data/downloads
+      - /datapools/dalaran:/data/dalaran
+      - /datapools/darkshore:/data/darkshore
+      - /datapools/durotar:/data/durotar
+      - /datapools/hyjal:/data/hyjal
+      # Persistent settings storage (survives container rebuilds)
+      - /datapools/durotar/datalets.ssd/BLISS/config:/data/config
