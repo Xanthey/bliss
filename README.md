@@ -4,7 +4,9 @@
 > *"All the file management of a desktop OS, from a browser tab."*
 
 B.L.I.S.S. is a self-hosted, browser-based file manager that runs inside a Docker container and gives you a full windowed desktop experience for managing files on your server. Think Windows Explorer, but it lives at an IP address.
-
+<p align="center">
+  <img src="readmefiles/bliss3.jpeg" alt="BLISS" />
+</p>
 ---
 
 ## Features
@@ -27,7 +29,12 @@ B.L.I.S.S. is a self-hosted, browser-based file manager that runs inside a Docke
 - **Persistent settings** — Theme, wallpaper, pinned locations, and desktop shortcuts survive container restarts
 - **Keyboard shortcuts** — Full keyboard navigation (press `?` to see the list)
 - **Multi-volume support** — Mount as many storage locations as you need via environment variables
-
+<table border="0" cellpadding="0" cellspacing="0">
+  <tr>
+    <td align="center" valign="top"><img src="readmefiles/bliss.jpeg" width="400" alt="GUI" /></td>
+    <td align="center" valign="top"><img src="readmefiles/bliss2.jpeg" width="400" alt="Remote" /></td>
+  </tr>
+</table>
 ---
 
 ## Quick Start
